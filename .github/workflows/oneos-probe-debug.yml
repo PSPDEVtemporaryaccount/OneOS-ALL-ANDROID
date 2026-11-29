@@ -43,10 +43,13 @@ jobs:
         with:
           packages: "platform-tools"
 
-      - name: Install Android 17 preview platform (API 37)
+      - name: Install Android 17 SDK platform (API 37)
         run: |
           yes | sdkmanager --licenses
-          sdkmanager --channel=3 "platforms;android-37"
+          sdkmanager "platforms;android-37.0" "build-tools;37.0.0"
+          test -d "$ANDROID_HOME/platforms/android-37.0"
+          ln -sfn android-37.0 "$ANDROID_HOME/platforms/android-37"
+          test -f "$ANDROID_HOME/platforms/android-37/android.jar"
 
       - name: Validate Gradle wrapper
         uses: gradle/actions/wrapper-validation@v4

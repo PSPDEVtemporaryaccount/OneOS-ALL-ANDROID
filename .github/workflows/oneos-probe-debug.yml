@@ -1,0 +1,75 @@
+name: OneOS Probe Debug
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - feature/no-root-vm-foundation
+    paths:
+      - "app-android/**"
+      - ".github/workflows/oneos-probe-debug.yml"
+      - "scripts/**"
+      - "switcher/**"
+      - "guest/**"
+      - "core/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: oneos-probe-debug-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-probe:
+    name: Build and verify OneOS Probe (Debug)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK tools
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools"
+
+      - name: Install Android 17 SDK platform (API 37)
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platforms;android-37.0" "build-tools;37.0.0"
+          test -d "$ANDROID_HOME/platforms/android-37.0"
+          ln -sfn android-37.0 "$ANDROID_HOME/platforms/android-37"
+          test -f "$ANDROID_HOME/platforms/android-37/android.jar"
+
+      - name: Validate Gradle wrapper
+        uses: gradle/actions/wrapper-validation@v4
+
+      - name: Build OneOS Probe Debug APK
+        working-directory: app-android
+        run: ./gradlew --no-daemon --stacktrace :app:assembleProbeDebug
+
+      - name: Run core unit tests
+        working-directory: app-android
+        run: ./gradlew --no-daemon :core:model:test :core:root:testDebugUnitTest :core:safety:test
+
+      - name: Upload APK and verification report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: OneOS-Probe-Debug
+          if-no-files-found: warn
+          retention-days: 14
+          path: |
+            app-android/app/build/outputs/apk/probe/debug/*.apk
+            app-android/app/build/reports/probe-apk/**/*.txt
+            app-android/app/build/reports/tests/**/*.html

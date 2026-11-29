@@ -31,7 +31,7 @@ This project is focused first on compatibility and internal architecture, not on
 
 ## Compatibility strategy
 
-Android devices differ in their kernels, vendor services, partition layouts, security policies, boot processes and available root solutions. A single method cannot safely be assumed to work on every device.
+Android devices differ in their kernels, vendor services, partition layouts, security policies, boot processes and available root solutions. A single method cannot be safely assumed to work on every device.
 
 The project is therefore intended to grow through dedicated compatibility layers:
 
@@ -42,16 +42,16 @@ The project is therefore intended to grow through dedicated compatibility layers
 | Shared core | Move genuinely common logic into reusable components where this can be done without breaking existing devices. |
 | Compatibility checks | Detect device and system characteristics before offering an operation. |
 | Rooted devices | Explore the fullest functionality where the required privileges and device support exist. |
-| Non-rooted devices | Investigate a separate, more limited approach where Android's security model permits it. |
+| Non-rooted devices | Use a separate virtual-machine path when a compatible backend is actually available. |
 
 ### Root and non-root modes
 
 The long-term direction is a hybrid approach:
 
-- **Root mode:** intended for features that require privileged system access. Requirements and supported root providers will depend on the device and implementation.
-- **Non-root mode:** an optional limited mode, potentially using a supported virtualized environment. It cannot be assumed to provide the same system-level switching capabilities as root mode.
+- **Native / privileged mode:** intended for features that require privileged system access. Requirements and supported root providers will depend on the device and implementation.
+- **No-root VM mode:** keeps the stock Android host intact and manages a guest OS inside a supported virtual-machine backend. It does not provide the same host-level switching capabilities as privileged mode.
 
-These are development objectives, not claims that both modes are already available.
+These are development objectives, not claims that both modes are already available. See the [No-Root VM architecture](docs/no-root-vm-architecture.md) for the design, constraints and implementation milestones.
 
 ### Parallel environments
 
@@ -68,6 +68,7 @@ At this stage:
 - The original Samsung-oriented code remains the starting point.
 - The application interface is to be preserved.
 - Broader manufacturer support is a gradual development objective.
+- The no-root VM path is at the architecture/design stage; no universal guest boot support is claimed.
 - No universal device compatibility is claimed.
 - A device or Android version should only be described as supported after the relevant implementation and tests exist.
 
@@ -120,9 +121,10 @@ The broad development direction is:
 1. Keep the existing Samsung experience intact.
 2. Audit and isolate device-specific assumptions in the inherited code.
 3. Define a shared core and clear device compatibility boundaries.
-4. Add one non-Samsung device family at a time, with safe checks and documented test results.
-5. Investigate a limited non-root mode separately from privileged root functionality.
-6. Expand device coverage only when real testing supports the claim.
+4. Implement a read-only host and VM capability report.
+5. Prove a minimal guest boot on one supported non-root host before adding ROM downloads.
+6. Add one non-Samsung device family at a time, with safe checks and documented test results.
+7. Expand device coverage only when real testing supports the claim.
 
 The roadmap may change as technical limitations are discovered. Stability and data safety take priority over the number of devices listed as compatible.
 

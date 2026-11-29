@@ -2,6 +2,9 @@ name: OneOS Probe Debug
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - main
   push:
     branches:
       - feature/no-root-vm-foundation

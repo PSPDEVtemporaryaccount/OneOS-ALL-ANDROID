@@ -6,7 +6,7 @@ The actual compatibility kernel is in `third_party/idroid/kernel/`.
 - Upstream: https://github.com/tiann/iDroid
 - Pinned upstream commit: `3b16fdf461757a06dde5b42b8eaf9de90f466d6d`
 - Upstream license: GNU GPL-3.0-or-later (see the submodule's `LICENSE`).
-- The pinned upstream tree contains 142 files under `kernel/`.
+- The pinned upstream tree contains 141 files under `kernel/`.
 
 ## Important boundaries
 

@@ -1,45 +1,42 @@
-# OneOS Universal OS Manager — architecture foundation
+# OneOS Universal Mobile OS Manager — architecture foundation
 
-## Goal
+## Scope
 
-Add a catalog and a modular runtime architecture without replacing the existing OneOS Android application or claiming that unsupported systems can already boot.
+This project targets **phone and tablet operating systems only**. Desktop operating systems such as Windows, macOS and desktop ChromeOS are explicitly out of scope.
 
-The first implementation is deliberately a **model layer only**. It describes operating systems, shared runtime engines and their real implementation status. It does not download firmware, unpack vendor packages, install a guest, or start another operating system.
+The first implementation is a model/catalog layer. It describes mobile operating systems, shared runtime engines and their actual implementation status. It does not download firmware, unpack vendor packages, install a guest, or start another operating system.
 
-## One engine per compatible OS family
+## Shared engines, not one kernel per brand
 
-An engine is shared by systems that use a compatible execution model. It is not necessary to create one engine for every brand or distribution.
-
-| Catalog entries | Shared engine | Current state |
+| Mobile systems | Shared engine | Current state |
 | --- | --- | --- |
-| Pixel software, One UI, ColorOS, HyperOS, Nothing OS, OxygenOS, LineageOS | Existing OneOS Android guest workflow | Existing, limited to the repository's tested images, overlays, root and device requirements |
-| iOS, iPadOS | iDroid / ikernel research integration | Research only; no iOS boot in OneOS |
-| Ubuntu, Debian, Fedora | Linux guest engine | Planned |
-| Windows | Compatibility and/or virtualization investigation | Planned; Wine alone is not a full Windows VM |
-| ChromeOS | Dedicated ChromeOS compatibility path | Planned |
-| macOS | No Android runtime offered | Unsupported in this project until platform and licensing constraints are resolved |
+| Pixel Android, One UI, ColorOS, HyperOS, Nothing OS, OxygenOS, LineageOS | Existing OneOS Android guest workflow | Existing, limited to this repository's tested images, overlays, root and device requirements |
+| iOS, iPadOS | iDroid / ikernel research integration | Research only; OneOS does not currently boot iOS |
+| Ubuntu Touch, postmarketOS, Sailfish OS | Mobile Linux engine | Planned; individual phone ports still need device-specific kernels and drivers |
+| HarmonyOS | HarmonyOS compatibility research | Research only; compatibility differs by OS generation and device |
+| KaiOS | KaiOS runtime research | Planned |
 
-Android vendor interfaces are catalog entries, not separate kernel families. iOS and iPadOS share one Apple mobile engine descriptor, although firmware versions, device models and drivers may still require different preparation and compatibility rules.
+Android vendor skins and ROMs are catalog entries, not separate kernel families. iOS and iPadOS share one Apple mobile engine descriptor, but firmware versions, device models and drivers may still require different preparation and compatibility rules. Mobile Linux distributions can share management/runtime components, but they do not magically share one universal phone kernel.
 
-## Important distinction: catalog versus execution
+## Firmware source is not an execution engine
 
-A firmware index such as [IPSW.me](https://ipsw.me/) can help locate Apple firmware. It does not make an IPSW bootable on Android. Firmware acquisition, archive inspection, partition extraction, OS adaptation, runtime compatibility and boot are separate steps.
+[IPSW.me](https://ipsw.me/) can help locate Apple firmware. It does not make an IPSW bootable on Android. Firmware acquisition, archive inspection, partition extraction, OS adaptation, runtime compatibility and boot are separate steps.
 
-Likewise, changing an image's extension or compressing it does not turn a vendor firmware into a compatible OneOS guest image. The existing OneOS Android image pipeline expects a gzip-compressed raw system image with pinned compressed and unpacked SHA-256 values and device-specific package sets.
+Likewise, changing an image's extension or compressing it does not turn vendor firmware into a compatible OneOS guest image. The existing OneOS Android image pipeline expects a gzip-compressed raw system image with pinned compressed and unpacked SHA-256 values and device-specific package sets.
 
-## Runtime engine contract
+## Runtime model
 
-The model in UniversalOs.kt is the source of truth for stable operating-system IDs, OS families, shared engine IDs, implementation status and optional catalog/index URLs (not direct firmware download URLs).
+The model in `UniversalOs.kt` is the source of truth for stable mobile OS IDs, families, shared engine IDs, implementation status and optional catalog/index URLs (not direct firmware download URLs).
 
-Future modules must implement actual preparation and execution behind these descriptors. They must report compatibility based on host ABI, memory, virtualization features, privileges, firmware version, device model and required drivers. A catalog entry must never be treated as proof that a system can run.
+Future modules must implement actual preparation and execution behind these descriptors. Compatibility must be checked against host ABI, memory, virtualization features, privileges, firmware version, phone model and required drivers. A catalog entry must never be treated as proof that an OS can run.
 
 ## Implementation stages
 
-1. **Foundation (this change):** typed catalog, shared engine registry, explicit capability states and JVM tests.
-2. **Catalog UI:** expose the catalog without changing the existing OneOS home flow; label planned/research engines clearly.
+1. **Foundation:** typed mobile-only catalog, shared engine registry, explicit capability states and JVM tests.
+2. **Catalog UI:** expose mobile systems without changing the existing OneOS home flow; label planned/research engines clearly.
 3. **Android engine boundary:** isolate the current OneOS image workflow behind an adapter without changing its safety gates.
 4. **Apple research module:** audit iDroid's source and GPL-3.0 obligations; determine supported firmware/device combinations before implementing any boot action.
-5. **Linux engine:** select a real Android-compatible runtime and validate it on physical devices.
-6. **Windows/ChromeOS:** investigate separately; do not conflate compatibility layers with full OS virtualization.
+5. **Mobile Linux engine:** select a real Android-compatible runtime and validate it on physical phones. Keep per-device kernel/driver requirements explicit.
+6. **HarmonyOS and KaiOS:** investigate each separately; do not pretend they are interchangeable with Android images.
 
-No later stage should be marked complete until it has working code and repeatable tests on the target hardware.
+No stage should be marked complete until it has working code and repeatable tests on target hardware.

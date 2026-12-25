@@ -6,48 +6,55 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class UniversalOsCatalogTest {
+class MobileOsCatalogTest {
     @Test
     fun catalogIdsAreUnique() {
-        assertEquals(UniversalOsCatalog.operatingSystems.size, UniversalOsCatalog.operatingSystems.map { it.id }.toSet().size)
-        assertEquals(UniversalOsCatalog.engines.size, UniversalOsCatalog.engines.map { it.id }.toSet().size)
+        assertEquals(MobileOsCatalog.operatingSystems.size, MobileOsCatalog.operatingSystems.map { it.id }.toSet().size)
+        assertEquals(MobileOsCatalog.engines.size, MobileOsCatalog.engines.map { it.id }.toSet().size)
     }
 
     @Test
     fun everyOperatingSystemReferencesAnExistingEngine() {
-        UniversalOsCatalog.operatingSystems.forEach { os ->
-            assertNotNull("Missing engine for ${os.id}", UniversalOsCatalog.engine(os.engineId))
+        MobileOsCatalog.operatingSystems.forEach { os ->
+            assertNotNull("Missing engine for ${os.id}", MobileOsCatalog.engine(os.engineId))
         }
     }
 
     @Test
     fun androidDistributionsShareOneEngine() {
-        val android = UniversalOsCatalog.operatingSystems.filter { it.family == OperatingSystemFamily.ANDROID }
+        val android = MobileOsCatalog.operatingSystems.filter { it.family == MobileOsFamily.ANDROID }
         assertTrue(android.size > 1)
         assertEquals(1, android.map { it.engineId }.toSet().size)
-        assertEquals(RuntimeEngineId.ONEOS_ANDROID_GUEST, android.first().engineId)
+        assertEquals(MobileRuntimeEngineId.ONEOS_ANDROID_GUEST, android.first().engineId)
     }
 
     @Test
-    fun iosAndIpadosShareTheAppleMobileEngine() {
-        val ios = UniversalOsCatalog.operatingSystem("apple-ios")
-        val ipados = UniversalOsCatalog.operatingSystem("apple-ipados")
+    fun iosAndIpadosShareAppleMobileEngine() {
+        val ios = MobileOsCatalog.operatingSystem("apple-ios")
+        val ipados = MobileOsCatalog.operatingSystem("apple-ipados")
         assertNotNull(ios)
         assertNotNull(ipados)
-        assertEquals(RuntimeEngineId.IDROID_APPLE_MOBILE, ios?.engineId)
+        assertEquals(MobileRuntimeEngineId.IDROID_APPLE_MOBILE, ios?.engineId)
         assertEquals(ios?.engineId, ipados?.engineId)
-        assertEquals(RuntimeEngineStatus.RESEARCH, UniversalOsCatalog.engine(RuntimeEngineId.IDROID_APPLE_MOBILE)?.status)
+        assertEquals(MobileRuntimeStatus.RESEARCH, MobileOsCatalog.engine(MobileRuntimeEngineId.IDROID_APPLE_MOBILE)?.status)
     }
 
     @Test
-    fun plannedEnginesAreNotAdvertisedAsReady() {
-        assertTrue(UniversalOsCatalog.engines.none { it.status.name == "READY" })
-        assertEquals(RuntimeEngineStatus.EXISTING_LIMITED, UniversalOsCatalog.engine(RuntimeEngineId.ONEOS_ANDROID_GUEST)?.status)
-        assertEquals(RuntimeEngineStatus.UNSUPPORTED, UniversalOsCatalog.engine(RuntimeEngineId.APPLE_DESKTOP_VIRTUALIZATION)?.status)
+    fun mobileLinuxDistributionsShareEngine() {
+        val linux = MobileOsCatalog.operatingSystems.filter { it.family == MobileOsFamily.LINUX_MOBILE }
+        assertTrue(linux.size >= 2)
+        assertEquals(1, linux.map { it.engineId }.toSet().size)
+    }
+
+    @Test
+    fun noDesktopOperatingSystemsAreListed() {
+        assertTrue(MobileOsCatalog.operatingSystems.none {
+            it.id.contains("windows") || it.id.contains("macos") || it.id.contains("chromeos")
+        })
     }
 
     @Test
     fun unknownIdsReturnNull() {
-        assertNull(UniversalOsCatalog.operatingSystem("not-an-os"))
+        assertNull(MobileOsCatalog.operatingSystem("not-an-os"))
     }
 }

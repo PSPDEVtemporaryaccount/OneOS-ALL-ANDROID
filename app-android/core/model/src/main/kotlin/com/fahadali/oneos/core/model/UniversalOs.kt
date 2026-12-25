@@ -1,31 +1,36 @@
 package com.fahadali.oneos.core.model
 
-/** Mobile operating-system families only. Desktop OSes are intentionally out of scope. */
+/** Mobile operating-system families supported by the Universal OS Manager catalog. */
 enum class MobileOsFamily {
     ANDROID,
     APPLE_MOBILE,
     HARMONY,
-    LINUX_MOBILE,
     KAIOS,
+    SAILFISH,
+    UBUNTU_TOUCH,
+    POSTMARKETOS,
 }
 
+/**
+ * Shared execution/preparation engines. These are engine families, not a
+ * promise that every firmware or device can boot.
+ */
 enum class MobileRuntimeEngineId {
     ONEOS_ANDROID_GUEST,
     IDROID_APPLE_MOBILE,
-    HARMONY_COMPATIBILITY_RESEARCH,
-    MOBILE_LINUX_GUEST,
-    KAIOS_RUNTIME_RESEARCH,
+    HARMONY_RESEARCH,
+    KAIOS_RESEARCH,
+    LINUX_MOBILE_GUEST,
 }
 
-/** Honest implementation state; planned engines must never look installable. */
 enum class MobileRuntimeStatus {
-    /** Existing OneOS Android guest workflow, limited to supported images and devices. */
+    /** Existing OneOS Android guest workflow, with its current image/device limits. */
     EXISTING_LIMITED,
-    /** Research/integration target; not currently executable from OneOS. */
+    /** Research target; no boot integration is currently available in OneOS. */
     RESEARCH,
-    /** Architecture planned; no runtime implementation yet. */
+    /** Planned; no working runtime implementation yet. */
     PLANNED,
-    /** Not offered because the host/platform constraints are unresolved. */
+    /** Not supported by this Android-hosted project. */
     UNSUPPORTED,
 }
 
@@ -37,7 +42,7 @@ data class MobileRuntimeDescriptor(
     val supportedFamilies: Set<MobileOsFamily>,
 )
 
-data class MobileOperatingSystem(
+data class MobileOperatingSystemEntry(
     val id: String,
     val displayName: String,
     val family: MobileOsFamily,
@@ -48,73 +53,73 @@ data class MobileOperatingSystem(
 )
 
 /**
- * Mobile-only catalog and shared-runtime registry.
+ * Mobile-only OS catalog and shared engine registry.
  *
- * This is metadata and architecture, not a downloader, converter, installer,
- * emulator or boot implementation. Every execution path needs real engine code
- * and device-specific compatibility checks.
+ * Catalog entries do not imply that the OS can currently be installed or
+ * booted. Firmware extraction, device drivers, ABI, security checks and
+ * runtime compatibility must be implemented and validated separately.
  */
-object MobileOsCatalog {
+object UniversalOsCatalog {
     val engines: List<MobileRuntimeDescriptor> = listOf(
         MobileRuntimeDescriptor(
-            id = MobileRuntimeEngineId.ONEOS_ANDROID_GUEST,
-            displayName = "OneOS Android Engine",
-            status = MobileRuntimeStatus.EXISTING_LIMITED,
-            summary = "Existing OneOS guest-image workflow. It remains limited to the images, overlays, root access and devices already supported by this repository.",
-            supportedFamilies = setOf(MobileOsFamily.ANDROID),
+            MobileRuntimeEngineId.ONEOS_ANDROID_GUEST,
+            "OneOS Android Engine",
+            MobileRuntimeStatus.EXISTING_LIMITED,
+            "Existing OneOS guest-image workflow, limited to supported images, overlays, root access and devices.",
+            setOf(MobileOsFamily.ANDROID),
         ),
         MobileRuntimeDescriptor(
-            id = MobileRuntimeEngineId.IDROID_APPLE_MOBILE,
-            displayName = "Apple Mobile Engine (iDroid)",
-            status = MobileRuntimeStatus.RESEARCH,
-            summary = "Research integration of iDroid/ikernel for compatible iOS and iPadOS firmware. OneOS does not currently boot iOS.",
-            supportedFamilies = setOf(MobileOsFamily.APPLE_MOBILE),
+            MobileRuntimeEngineId.IDROID_APPLE_MOBILE,
+            "Apple Mobile Engine (iDroid)",
+            MobileRuntimeStatus.RESEARCH,
+            "Research integration of iDroid/ikernel for compatible iOS and iPadOS firmware. OneOS cannot boot iOS yet.",
+            setOf(MobileOsFamily.APPLE_MOBILE),
         ),
         MobileRuntimeDescriptor(
-            id = MobileRuntimeEngineId.HARMONY_COMPATIBILITY_RESEARCH,
-            displayName = "HarmonyOS Engine",
-            status = MobileRuntimeStatus.RESEARCH,
-            summary = "Compatibility research only. HarmonyOS versions and device families differ; Android app compatibility does not mean the OS itself can run as a guest.",
-            supportedFamilies = setOf(MobileOsFamily.HARMONY),
+            MobileRuntimeEngineId.HARMONY_RESEARCH,
+            "HarmonyOS Engine",
+            MobileRuntimeStatus.RESEARCH,
+            "Research only. HarmonyOS editions, device support and firmware formats differ; no OneOS runtime is implemented.",
+            setOf(MobileOsFamily.HARMONY),
         ),
         MobileRuntimeDescriptor(
-            id = MobileRuntimeEngineId.MOBILE_LINUX_GUEST,
-            displayName = "Mobile Linux Engine",
-            status = MobileRuntimeStatus.PLANNED,
-            summary = "Future shared runtime investigation for mobile Linux distributions such as Ubuntu Touch and postmarketOS. Device ports and kernels remain device-specific.",
-            supportedFamilies = setOf(MobileOsFamily.LINUX_MOBILE),
+            MobileRuntimeEngineId.KAIOS_RESEARCH,
+            "KaiOS Engine",
+            MobileRuntimeStatus.RESEARCH,
+            "Research only. KaiOS devices and firmware require their own hardware and boot compatibility work.",
+            setOf(MobileOsFamily.KAIOS),
         ),
         MobileRuntimeDescriptor(
-            id = MobileRuntimeEngineId.KAIOS_RUNTIME_RESEARCH,
-            displayName = "KaiOS Engine",
-            status = MobileRuntimeStatus.PLANNED,
-            summary = "Future research. KaiOS has its own runtime and device requirements; it is not an Android image.",
-            supportedFamilies = setOf(MobileOsFamily.KAIOS),
+            MobileRuntimeEngineId.LINUX_MOBILE_GUEST,
+            "Linux Mobile Engine",
+            MobileRuntimeStatus.PLANNED,
+            "Planned shared engine investigation for compatible mobile Linux systems. Device-specific kernels, drivers and boot methods remain necessary.",
+            setOf(MobileOsFamily.SAILFISH, MobileOsFamily.UBUNTU_TOUCH, MobileOsFamily.POSTMARKETOS),
         ),
     )
 
-    val operatingSystems: List<MobileOperatingSystem> = listOf(
-        MobileOperatingSystem("android-pixel", "Google Pixel Android", MobileOsFamily.ANDROID, MobileRuntimeEngineId.ONEOS_ANDROID_GUEST, "Google's Android builds."),
-        MobileOperatingSystem("android-oneui", "Samsung One UI", MobileOsFamily.ANDROID, MobileRuntimeEngineId.ONEOS_ANDROID_GUEST, "Samsung's Android-based system software."),
-        MobileOperatingSystem("android-coloros", "OPPO ColorOS", MobileOsFamily.ANDROID, MobileRuntimeEngineId.ONEOS_ANDROID_GUEST, "OPPO's Android-based system software."),
-        MobileOperatingSystem("android-hyperos", "Xiaomi HyperOS", MobileOsFamily.ANDROID, MobileRuntimeEngineId.ONEOS_ANDROID_GUEST, "Xiaomi's Android-based system software."),
-        MobileOperatingSystem("android-nothingos", "Nothing OS", MobileOsFamily.ANDROID, MobileRuntimeEngineId.ONEOS_ANDROID_GUEST, "Nothing's Android-based system software."),
-        MobileOperatingSystem("android-oxygenos", "OnePlus OxygenOS", MobileOsFamily.ANDROID, MobileRuntimeEngineId.ONEOS_ANDROID_GUEST, "OnePlus' Android-based system software."),
-        MobileOperatingSystem("android-lineageos", "LineageOS", MobileOsFamily.ANDROID, MobileRuntimeEngineId.ONEOS_ANDROID_GUEST, "Community Android distribution."),
-        MobileOperatingSystem("apple-ios", "iOS", MobileOsFamily.APPLE_MOBILE, MobileRuntimeEngineId.IDROID_APPLE_MOBILE, "Apple mobile operating system. Firmware preparation and runtime compatibility are separate requirements.", "https://ipsw.me/"),
-        MobileOperatingSystem("apple-ipados", "iPadOS", MobileOsFamily.APPLE_MOBILE, MobileRuntimeEngineId.IDROID_APPLE_MOBILE, "Apple tablet operating system; shares the Apple mobile research engine, subject to version and device compatibility.", "https://ipsw.me/"),
-        MobileOperatingSystem("harmonyos", "Huawei HarmonyOS", MobileOsFamily.HARMONY, MobileRuntimeEngineId.HARMONY_COMPATIBILITY_RESEARCH, "Huawei mobile operating system. Compatibility depends on HarmonyOS generation and target device."),
-        MobileOperatingSystem("ubuntu-touch", "Ubuntu Touch", MobileOsFamily.LINUX_MOBILE, MobileRuntimeEngineId.MOBILE_LINUX_GUEST, "Mobile Linux distribution with device-specific ports.", "https://ubuntu-touch.io/"),
-        MobileOperatingSystem("postmarketos", "postmarketOS", MobileOsFamily.LINUX_MOBILE, MobileRuntimeEngineId.MOBILE_LINUX_GUEST, "Linux distribution targeting mobile devices; hardware support is device-specific.", "https://postmarketos.org/"),
-        MobileOperatingSystem("sailfishos", "Sailfish OS", MobileOsFamily.LINUX_MOBILE, MobileRuntimeEngineId.MOBILE_LINUX_GUEST, "Linux-based mobile operating system; support and licensing vary by device.", "https://sailfishos.org/"),
-        MobileOperatingSystem("kaios", "KaiOS", MobileOsFamily.KAIOS, MobileRuntimeEngineId.KAIOS_RUNTIME_RESEARCH, "Mobile operating system used on feature phones."),
+    val operatingSystems: List<MobileOperatingSystemEntry> = listOf(
+        MobileOperatingSystemEntry("android-pixel", "Google Pixel software", MobileOsFamily.ANDROID, MobileRuntimeEngineId.ONEOS_ANDROID_GUEST, "Google's Android-based Pixel software."),
+        MobileOperatingSystemEntry("android-oneui", "Samsung One UI", MobileOsFamily.ANDROID, MobileRuntimeEngineId.ONEOS_ANDROID_GUEST, "Samsung's Android-based system software."),
+        MobileOperatingSystemEntry("android-coloros", "OPPO ColorOS", MobileOsFamily.ANDROID, MobileRuntimeEngineId.ONEOS_ANDROID_GUEST, "OPPO's Android-based system software."),
+        MobileOperatingSystemEntry("android-hyperos", "Xiaomi HyperOS", MobileOsFamily.ANDROID, MobileRuntimeEngineId.ONEOS_ANDROID_GUEST, "Xiaomi's Android-based system software."),
+        MobileOperatingSystemEntry("android-nothingos", "Nothing OS", MobileOsFamily.ANDROID, MobileRuntimeEngineId.ONEOS_ANDROID_GUEST, "Nothing's Android-based system software."),
+        MobileOperatingSystemEntry("android-oxygenos", "OnePlus OxygenOS", MobileOsFamily.ANDROID, MobileRuntimeEngineId.ONEOS_ANDROID_GUEST, "OnePlus' Android-based system software."),
+        MobileOperatingSystemEntry("android-lineageos", "LineageOS", MobileOsFamily.ANDROID, MobileRuntimeEngineId.ONEOS_ANDROID_GUEST, "Community Android distribution."),
+        MobileOperatingSystemEntry("apple-ios", "iOS", MobileOsFamily.APPLE_MOBILE, MobileRuntimeEngineId.IDROID_APPLE_MOBILE, "Apple mobile operating system. Firmware preparation and runtime compatibility are separate requirements.", "https://ipsw.me/"),
+        MobileOperatingSystemEntry("apple-ipados", "iPadOS", MobileOsFamily.APPLE_MOBILE, MobileRuntimeEngineId.IDROID_APPLE_MOBILE, "Apple tablet operating system; shares the Apple mobile research engine subject to version and device compatibility.", "https://ipsw.me/"),
+        MobileOperatingSystemEntry("harmonyos", "HarmonyOS", MobileOsFamily.HARMONY, MobileRuntimeEngineId.HARMONY_RESEARCH, "Huawei operating system family. Edition and device compatibility must be investigated separately."),
+        MobileOperatingSystemEntry("kaios", "KaiOS", MobileOsFamily.KAIOS, MobileRuntimeEngineId.KAIOS_RESEARCH, "Feature-phone operating system; separate hardware and firmware support required."),
+        MobileOperatingSystemEntry("sailfishos", "Sailfish OS", MobileOsFamily.SAILFISH, MobileRuntimeEngineId.LINUX_MOBILE_GUEST, "Linux-based mobile operating system; device-specific support required."),
+        MobileOperatingSystemEntry("ubuntu-touch", "Ubuntu Touch", MobileOsFamily.UBUNTU_TOUCH, MobileRuntimeEngineId.LINUX_MOBILE_GUEST, "Linux-based mobile operating system; device-specific port required."),
+        MobileOperatingSystemEntry("postmarketos", "postmarketOS", MobileOsFamily.POSTMARKETOS, MobileRuntimeEngineId.LINUX_MOBILE_GUEST, "Linux distribution targeting mobile devices; hardware ports and kernels are device-specific."),
     )
 
     private val enginesById = engines.associateBy(MobileRuntimeDescriptor::id)
-    private val systemsById = operatingSystems.associateBy(MobileOperatingSystem::id)
+    private val systemsById = operatingSystems.associateBy(MobileOperatingSystemEntry::id)
 
     fun engine(id: MobileRuntimeEngineId): MobileRuntimeDescriptor? = enginesById[id]
-    fun operatingSystem(id: String): MobileOperatingSystem? = systemsById[id]
-    fun systemsFor(engineId: MobileRuntimeEngineId): List<MobileOperatingSystem> =
+    fun operatingSystem(id: String): MobileOperatingSystemEntry? = systemsById[id]
+    fun systemsFor(engineId: MobileRuntimeEngineId): List<MobileOperatingSystemEntry> =
         operatingSystems.filter { it.engineId == engineId }
 }
